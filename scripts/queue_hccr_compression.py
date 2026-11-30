@@ -274,14 +274,7 @@ def supervise(args):
                     or entry["options"].get("device") == "cpu"
                 )
                 if cpu_job:
-                    if cpu_running or (
-                        entry["action"] == "deploy"
-                        and (
-                            external["status"] == "running"
-                            or any(gpu is not None for _, gpu in running.values())
-                            or any(jobs[item]["action"] == "fit" for item in ready)
-                        )
-                    ):
+                    if cpu_running:
                         continue
                     gpu = None
                 elif available:

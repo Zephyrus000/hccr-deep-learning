@@ -322,11 +322,43 @@ def evaluate_or_svd(args):
 
 
 def deployment(args):
-    if args.device == "cpu":
-        if args.core is None:
-            raise ValueError("Supply --core for a one-core CPU measurement")
-        os.sched_setaffinity(0, {args.core})
+    if args.device != "cpu":
+        measure_deployment(args)
+        return
+    if args.core is None:
+        raise ValueError("Supply --core for a one-core CPU measurement")
+    import fcntl
 
+    from hccr.artifacts.checkpoints import file_digest
+
+    os.sched_setaffinity(0, {args.core})
+    args.output.parent.mkdir(parents=True, exist_ok=True)
+    with args.output.with_suffix(".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        if args.output.exists():
+            verify_manifest(args.manifest)
+            receipt = read(args.output)
+            expected = {
+                "checkpoint_sha256": file_digest(args.run / "checkpoint.pt"),
+                "manifest_sha256": MANIFEST_SHA,
+                "device": "cpu",
+                "cpu_core": args.core,
+                "iterations": 3000,
+                "warmup_iterations": 100,
+                "batch_size": 1,
+                "precision": "float32",
+                "latency_unit": "ms",
+            }
+            if not all(receipt.get(k) == v for k, v in expected.items()) or not (
+                0 < receipt.get("latency_p50_ms", 0) <= receipt.get("latency_p95_ms", 0)
+            ):
+                raise ValueError("CPU benchmark output exists with different inputs")
+            print(f"Using completed CPU benchmark {args.output}", flush=True)
+            return
+        measure_deployment(args)
+
+
+def measure_deployment(args):
     import torch
 
     from hccr.artifacts import write_json
@@ -399,7 +431,10 @@ def deployment(args):
         "sample_ids": [data.rows[i]["sample_id"] for i in indices],
         **summarize_timings(timings),
     }
-    write_json(args.output, report)
+    temporary = args.output.with_suffix(".tmp") if args.device == "cpu" else args.output
+    write_json(temporary, report)
+    if temporary != args.output:
+        temporary.replace(args.output)
     data.close()
 
 
