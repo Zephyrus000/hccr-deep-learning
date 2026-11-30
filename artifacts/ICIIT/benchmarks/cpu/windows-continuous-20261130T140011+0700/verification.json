@@ -1,0 +1,35 @@
+{
+  "status": "passed",
+  "checkpoints": 34,
+  "measured_forwards": 102000,
+  "blocks": 204,
+  "failed_sessions": 0,
+  "identical_ordered_sample_ids_across_protocols": true,
+  "benchmark_script_unchanged": true,
+  "timing_scope": "model_forward",
+  "run_count_note": "HWDB11 original session with three noisy checkpoint results replaced from two subsequent remeasurement sessions; HWDB12 one original session",
+  "system_cpu_percent_after": [
+    11.2,
+    2.1,
+    23.4,
+    14.1,
+    33.9,
+    11.5,
+    9.9,
+    5.7
+  ],
+  "replaced_result_count": 3,
+  "replaced_result_files": [
+    "hwdb11\\run-032.json",
+    "hwdb11\\run-033.json",
+    "hwdb11\\run-029.json"
+  ],
+  "recheck_checkpoint_measurements": 3,
+  "total_executed_measured_forwards_including_rechecks": 111000,
+  "total_executed_blocks_including_rechecks": 222,
+  "current_canonical_checkpoint_results": 34,
+  "canonical_results_reverified": true,
+  "summary_sha256": "9ad737ce2bf4943bd7aa755e493d9620bc34a4e535f742d1751635ca5d49dc78",
+  "max_abs_block_6_vs_1_p50_pct": 4.459175541548932,
+  "max_block_p50_span_pct": 6.661562021439504
+}
